@@ -1,0 +1,14 @@
+{
+  "name": "kundli-skill",
+  "owner": {
+    "name": "ashwani12-cmd"
+  },
+  "plugins": [
+    {
+      "name": "kundli",
+      "source": "./plugins/kundli",
+      "description": "Indian and Western astrology with real calculations: kundli, gun milan, panchang, birth charts and couple reports."
+    }
+  ],
+  "description": "Free Indian and Western astrology plugin for Claude"
+}

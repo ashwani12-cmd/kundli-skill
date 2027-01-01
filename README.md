@@ -26,19 +26,31 @@ Positions are calculated, not guessed. The code runs without a network connectio
 
 ## Use it
 
-**[Download kundli.skill](https://github.com/ashwani12-cmd/kundli-skill/raw/main/kundli.skill)**
+**[Download kundli.plugin](https://github.com/ashwani12-cmd/kundli-skill/raw/main/kundli.plugin)**
 
-Upload it where you manage your skills in Claude, then ask, for example:
+1. Open [claude.ai/plugins](https://claude.ai/plugins) in a browser.
+2. Choose **Add**, then **Upload plugin**, and pick the file.
+3. Start a new chat and ask, for example:
 
 > Meri kundli banao: 15 August 1990, 2:30 PM, Delhi
 
-It also works from a terminal: `python3 kundli/scripts/kundli.py --help`
+Prefer a plain skill? [Download kundli.skill](https://github.com/ashwani12-cmd/kundli-skill/raw/main/kundli.skill) and upload it the same way. Install one or the other, not both.
+
+In Claude Code: `/plugin install kundli --marketplace ashwani12-cmd/kundli-skill`
+
+It also works from a terminal: `python3 plugins/kundli/skills/kundli/scripts/kundli.py --help`
 
 ## Samples
 
 In `samples/`, all with made-up birth details: a janam patrika, a Western chart, a couple report and a picture of all 16 divisional charts. Download the HTML files and open them in a browser.
 
 ![All 16 divisional charts](samples/all-16-charts.png)
+
+## What it runs, and your privacy
+
+The plugin gives Claude instructions and a few readable Python scripts. Claude runs them to calculate charts and to write the chart or report file you asked for. The scripts use only Python's standard library and the bundled astronomy code. They make no network requests, send nothing anywhere, and keep no birth details beyond the files you ask for. Anything you type in a chat is handled by Claude as usual.
+
+Love and couple readings are for people aged 18 or over.
 
 ## Method
 

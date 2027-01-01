@@ -1,0 +1,10 @@
+{
+  "name": "kundli",
+  "version": "1.0.0",
+  "description": "Indian (Jyotish) and Western astrology with real calculations: kundli, D1 to D60 charts, gun milan, panchang, birth chart wheel and couple reports.",
+  "author": { "name": "ashwani12-cmd" },
+  "homepage": "https://github.com/ashwani12-cmd/kundli-skill",
+  "repository": "https://github.com/ashwani12-cmd/kundli-skill",
+  "license": "MIT",
+  "keywords": ["astrology", "kundli", "jyotish", "horoscope", "panchang"]
+}
