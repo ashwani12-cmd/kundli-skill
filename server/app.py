@@ -14,7 +14,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
-from starlette.responses import HTMLResponse, PlainTextResponse
+from starlette.routing import Route
+from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/kundli/skills/kundli/scripts"))
 import couple as C, draw as D, jyotish as J, kundli as K, western as W  # noqa: E402
@@ -173,7 +174,7 @@ for _t in mcp._tool_manager.list_tools():
 # ---------- plain pages ----------
 CSS = "body{max-width:680px;margin:0 auto;padding:40px 20px;font:17px/1.6 Georgia,serif;color:#2a1d14;background:#fffaf0}h1,h2{color:#7a1f1f;line-height:1.25}a{color:#7a1f1f}code{background:#f3e6c6;padding:2px 6px;overflow-wrap:anywhere}"
 def page(title, body):
-    return HTMLResponse(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body>{body}</body></html>')
+    return HTMLResponse(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/favicon.png" sizes="256x256"><style>{CSS}</style></head><body>{body}</body></html>')
 
 def contact():
     m = escape(os.environ.get("CONTACT_EMAIL", "").strip())
@@ -196,6 +197,14 @@ async def privacy(request):
 <h2>Age</h2><p>This service is not intended for people under 18.</p>
 <h2>Keeping and deleting</h2><p>Because birth details are not kept, there is nothing for us to delete.</p><h2>Contact</h2><p>{contact()}</p><p><a href="/">Back</a></p>""")
 
+@mcp.custom_route("/favicon.ico", ["GET", "HEAD"])
+async def favicon_ico(request):
+    return FileResponse(Path(__file__).with_name("favicon.ico"), media_type="image/x-icon", headers={"cache-control": "public, max-age=86400"})
+
+@mcp.custom_route("/favicon.png", ["GET", "HEAD"])
+async def favicon_png(request):
+    return FileResponse(Path(__file__).with_name("favicon.png"), media_type="image/png", headers={"cache-control": "public, max-age=86400"})
+
 @mcp.custom_route("/health", ["GET", "HEAD"])
 async def health(request):
     return PlainTextResponse("ok")
@@ -204,6 +213,9 @@ async def health(request):
 # Public, read-only and without cookies or sign-in, so the Host check meant for local servers is switched off.
 app = mcp.streamable_http_app(stateless_http=True, json_response=True, max_request_body_size=65536,
                               transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
+# A second address for the same connector, for when a client keeps an old copy of the tool list for /mcp.
+_main = next(r for r in app.routes if getattr(r, "path", "") == "/mcp")
+app.router.routes.append(Route("/v1/mcp", endpoint=_main.endpoint, methods=_main.methods))
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")), access_log=False, log_level="warning")
