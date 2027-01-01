@@ -108,7 +108,8 @@ def kundli_chart(birth: Birth, divisional_charts: Annotated[list[Varga], Field(m
 
 @tool("Draw Indian charts")
 def kundli_drawing(birth: Birth, charts: Annotated[list[Varga], Field(min_length=1, max_length=4, description="Charts to draw")] = ["D1", "D9"],
-                   style: Literal["north", "south"] = "north", language: Literal["en", "hi"] = "en") -> str:
+                   style: Annotated[Literal["north", "south"], Field(description="North or South Indian layout")] = "north",
+                   language: Annotated[Literal["en", "hi"], Field(description="Labels in English or Hindi")] = "en") -> str:
     """Returns an SVG drawing of up to four Indian charts in North or South Indian style. Use when someone wants to see the chart."""
     t = K.atime(K.local(real(birth.date), birth.time, zone(birth.timezone)))
     rows = K.positions(t, birth.latitude, birth.longitude)
@@ -147,6 +148,26 @@ def couple_compatibility(person1: Birth, person2: Birth, years: Years = 5, on: O
 def western_chart(birth: Birth, time_known: Annotated[bool, Field(description="False if the birth time is unknown; houses and rising sign are then left out")] = True, on: On = None):
     """Calculates a Western natal chart: Sun, Moon and rising signs, planets, Placidus houses, aspects, patterns, element balance, transits, progressed Sun and Moon, and solar return."""
     return {**W.natal(ns(birth, on=real(on) if on else today(birth), svg=None, html=None, no_time=not time_known)), "note": NOTE}
+
+
+def plain_schema(node, defs):
+    """Write shared blocks out in full and drop null options, so every parameter states its own type."""
+    if isinstance(node, list):
+        return [plain_schema(x, defs) for x in node]
+    if not isinstance(node, dict):
+        return node
+    node = {k: v for k, v in node.items() if k != "$defs"}
+    if "$ref" in node:
+        node = {**defs[node.pop("$ref").split("/")[-1]], **node}
+    options = [x for x in node.get("anyOf", []) if x.get("type") != "null"]
+    if len(options) == 1:
+        del node["anyOf"]
+        node = {**options[0], **node}
+        if node.get("default", "") is None: del node["default"]
+    return {k: plain_schema(v, defs) for k, v in node.items()}
+
+for _t in mcp._tool_manager.list_tools():
+    _t.parameters = plain_schema(_t.parameters, _t.parameters.get("$defs", {}))
 
 
 # ---------- plain pages ----------
